@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Expense Tracker — Saidapet Boys</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f0b429">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SB Expenses">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Split smartly. Track everything. Settle up without the awkwardness.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Palatino+Linotype&display=swap');
+
+  :root {
+    --bg: #0d0e11;
+    --surface: #16181d;
+    --surface2: #1e2028;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f0;
+    --muted: #7a7d8a;
+    --accent: #f0b429;
+    --accent2: #ff6b35;
+    --green: #3ecf8e;
+    --red: #ff5c5c;
+    --blue: #5b8dee;
+    --purple: #9b6dff;
+    --adhil: #5b8dee;
+    --bharath: #3ecf8e;
+    --nithish: #9b6dff;
+    --gowtham: #f0b429;
+    --font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  h1,h2,h3,h4 { font-family: var(--font); }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,14,17,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0;
+    padding: 0 2rem;
+    overflow-x: auto;
+  }
+  .nav-brand {
+    font-family: var(--font);
+    font-weight: 800; font-size: 1rem;
+    color: var(--accent);
+    white-space: nowrap;
+    padding-right: 2rem;
+    border-right: 1px solid var(--border);
+    margin-right: 1rem;
+    letter-spacing: 0.04em;
+  }
+  .nav-tab {
+    padding: 1rem 1.25rem;
+    font-size: 0.88rem; font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    background: none; border-top: none; border-left: none; border-right: none;
+    font-family: var(--font);
+    letter-spacing: 0.03em;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+  #cover.active { display: flex; }
+
+  /* ── COVER ── */
+  #cover {
+    min-height: calc(100vh - 53px);
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: 4rem 2rem;
+  }
+  .cover-grid {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(240,180,41,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,180,41,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .cover-glow {
+    position: absolute; z-index: 0;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(240,180,41,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cover-tag, .cover-title, .cover-sub, .cover-members, .cover-stats, .cta-btn {
+    position: relative; z-index: 1;
+  }
+  .cover-tag {
+    font-size: 0.78rem; font-weight: 500;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(240,180,41,0.3);
+    padding: 0.3rem 1rem;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+    font-family: var(--font);
+  }
+  .cover-title {
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .cover-title span { color: var(--accent); }
+  .cover-sub {
+    font-size: 1rem; color: var(--muted);
+    text-align: center; max-width: 420px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    font-style: italic;
+  }
+  .cover-members {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 3rem;
+  }
+  .member-pill {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 100px;
+    font-size: 0.9rem; font-weight: 500;
+    border: 1px solid;
+    cursor: pointer; transition: all 0.2s;
+    background: var(--surface);
+    font-family: var(--font);
+  }
+  .member-pill:hover { transform: translateY(-2px); }
+  .member-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .cover-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    width: min(640px, 100%);
+    background: var(--border);
+  }
+  .cover-stat {
+    background: var(--surface); padding: 1.5rem;
+    text-align: center;
+  }
+  .cover-stat .val {
+    font-family: var(--font);
+    font-size: 1.8rem; font-weight: 800;
+    color: var(--accent); display: block;
+  }
+  .cover-stat .lbl {
+    font-size: 0.75rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-top: 0.25rem;
+  }
+  .cta-btn {
+    margin-top: 2rem;
+    padding: 0.75rem 2rem;
+    background: var(--accent);
+    color: #0d0e11;
+    font-family: var(--font);
+    font-weight: 700; font-size: 0.95rem;
+    border: none; border-radius: 8px;
+    cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .cta-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+  /* ── PAGE WRAP ── */
+  .page-wrap { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+  .page-header { margin-bottom: 2rem; }
+  .page-header h2 {
+    font-size: 1.7rem; font-weight: 700; letter-spacing: 0.02em;
+    margin-bottom: 0.35rem;
+  }
+  .page-header p { font-size: 0.92rem; color: var(--muted); font-style: italic; }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .form-group label {
+    display: block; font-size: 0.78rem;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-bottom: 0.4rem;
+    font-weight: 600;
+  }
+  .form-group input, .form-group select {
+    width: 100%; padding: 0.6rem 0.9rem;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px; color: var(--text);
+    font-family: var(--font);
+    font-size: 0.92rem;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .form-group select option { background: var(--surface2); }
+  .checkbox-group {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+  .cb-label {
+    display: flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 6px; cursor: pointer;
+    font-size: 0.86rem; transition: all 0.15s;
+    user-select: none; font-family: var(--font);
+  }
+  .cb-label input { display: none; }
+  .cb-label.checked {
+    background: rgba(240,180,41,0.15);
+    border-color: rgba(240,180,41,0.5);
+    color: var(--accent);
+  }
+  .add-btn {
+    padding: 0.65rem 1.5rem;
+    background: var(--accent);
+    color: #0d0e11; border: none; border-radius: 8px;
+    font-family: var(--font);
+    font-weight: 700; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .add-btn:hover { filter: brightness(1.1); }
+
+  /* table */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-family: var(--font); }
+  thead th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.73rem; text-transform: uppercase;
+    letter-spacing: 0.1em; font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 0.75rem 1rem; color: var(--text); vertical-align: middle; }
+
+  /* ── SETTLED ROW HIGHLIGHT in expense log ── */
+  tbody tr.row-settled {
+    opacity: 0.6;
+  }
+  tbody tr.row-settled td { color: var(--muted); }
+  .settled-pill {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.18rem 0.6rem;
+    border-radius: 100px;
+    font-size: 0.72rem; font-weight: 600;
+    background: rgba(62,207,142,0.12);
+    color: var(--green);
+    border: 1px solid rgba(62,207,142,0.3);
+    letter-spacing: 0.04em;
+  }
+  .pending-pill {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.18rem 0.6rem;
+    border-radius: 100px;
+    font-size: 0.72rem; font-weight: 600;
+    background: rgba(255,180,41,0.10);
+    color: var(--accent);
+    border: 1px solid rgba(255,180,41,0.3);
+    letter-spacing: 0.04em;
+  }
+
+  .del-btn {
+    padding: 0.3rem 0.6rem; background: rgba(255,92,92,0.1);
+    border: 1px solid rgba(255,92,92,0.2); color: var(--red);
+    border-radius: 5px; cursor: pointer; font-size: 0.75rem;
+    transition: all 0.15s;
+  }
+  .del-btn:hover { background: rgba(255,92,92,0.2); }
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 100px;
+    font-size: 0.76rem; font-weight: 500;
+    margin: 1px;
+  }
+  .paid-badge {
+    padding: 0.25rem 0.7rem;
+    border-radius: 100px;
+    font-size: 0.82rem; font-weight: 500;
+    border: 1px solid;
+  }
+
+  /* ── MEMBER LEDGER TABS ── */
+  .member-tabs {
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .m-tab {
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px; font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border2);
+    background: var(--surface); color: var(--muted);
+    transition: all 0.2s; font-family: var(--font);
+  }
+  .m-tab.active { color: #0d0e11; border-color: transparent; }
+  .member-content { display: none; }
+  .member-content.active { display: block; }
+
+  .balance-card {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1px; border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    background: var(--border); margin-bottom: 2rem;
+  }
+  .bc-item { background: var(--surface); padding: 1.2rem 1rem; }
+  .bc-item .bc-val {
+    font-family: var(--font);
+    font-size: 1.4rem; font-weight: 800;
+    display: block; margin-bottom: 0.2rem;
+  }
+  .bc-item .bc-lbl { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .section-title {
+    font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--muted);
+    font-weight: 600; margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font);
+  }
+  .day-block { margin-bottom: 1.5rem; }
+  .day-label {
+    font-size: 0.78rem; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.06em;
+    margin-bottom: 0.5rem; font-style: italic;
+  }
+  .tx-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 0.4rem;
+    gap: 0.75rem;
+  }
+  .tx-row.tx-settled {
+    opacity: 0.55;
+    background: rgba(62,207,142,0.03);
+    border-color: rgba(62,207,142,0.15);
+  }
+  .tx-left { display: flex; flex-direction: column; gap: 0.15rem; flex: 1; min-width: 0; }
+  .tx-item { font-size: 0.92rem; font-weight: 500; }
+  .tx-meta { font-size: 0.78rem; color: var(--muted); font-style: italic; }
+  .tx-amt {
+    font-family: var(--font);
+    font-weight: 700; font-size: 1rem;
+    white-space: nowrap;
+  }
+  .tx-type {
+    font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.08em; font-weight: 600;
+    padding: 0.2rem 0.6rem; border-radius: 4px;
+    white-space: nowrap;
+  }
+  .type-recv { background: rgba(62,207,142,0.12); color: var(--green); }
+  .type-pay  { background: rgba(255,92,92,0.12); color: var(--red); }
+  .type-settled { background: rgba(62,207,142,0.08); color: var(--green); border: 1px solid rgba(62,207,142,0.2); }
+
+  /* ── SETTLEMENT ── */
+  .settle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .settle-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .settle-card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .member-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font);
+    font-weight: 800; font-size: 0.8rem;
+  }
+  .settle-name { font-weight: 600; font-size: 0.98rem; font-family: var(--font); }
+  .settle-status {
+    font-size: 0.74rem; font-weight: 500;
+    padding: 0.2rem 0.65rem; border-radius: 100px;
+    margin-left: auto;
+  }
+  .status-recv { background: rgba(62,207,142,0.12); color: var(--green); }
+  .status-owes { background: rgba(255,92,92,0.12); color: var(--red); }
+  .settle-net {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .settle-net .lbl { font-size: 0.78rem; color: var(--muted); font-style: italic; }
+  .settle-net .val { font-family: var(--font); font-weight: 800; font-size: 1.1rem; }
+  .settle-txs { padding: 0.75rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .stx {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.86rem; gap: 0.5rem;
+  }
+  .stx-arrow { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); flex: 1; }
+  .stx-amt { font-weight: 600; font-size: 0.9rem; }
+  .stx-to { font-weight: 500; }
+
+  /* ── DAY SETTLEMENT BLOCK ── */
+  .day-settle-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .day-settle-header {
+    padding: 1rem 1.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .day-settle-date {
+    font-weight: 700; font-size: 1rem;
+    font-family: var(--font); color: var(--text);
+  }
+  .day-settle-total {
+    font-size: 0.82rem; color: var(--muted);
+    font-style: italic;
+  }
+  .day-settle-status {
+    margin-left: auto;
+    font-size: 0.73rem; font-weight: 600;
+    padding: 0.25rem 0.75rem; border-radius: 100px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .day-settle-status.all-done {
+    background: rgba(62,207,142,0.15);
+    color: var(--green);
+    border: 1px solid rgba(62,207,142,0.3);
+  }
+  .day-settle-status.partial {
+    background: rgba(240,180,41,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(240,180,41,0.3);
+  }
+  .day-settle-status.pending-all {
+    background: rgba(255,92,92,0.10);
+    color: var(--red);
+    border: 1px solid rgba(255,92,92,0.25);
+  }
+  .day-settle-body { padding: 1rem 1.4rem; }
+
+  /* ── EXPENSE SUMMARY INSIDE DAY BLOCK ── */
+  .day-exp-list {
+    display: flex; flex-direction: column; gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+  .day-exp-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-size: 0.84rem; color: var(--muted);
+    padding: 0.4rem 0.8rem;
+    background: var(--surface2);
+    border-radius: 6px;
+  }
+  .day-exp-item .dei-item { flex: 1; color: var(--text); font-weight: 500; }
+  .day-exp-item .dei-paidby { font-size: 0.78rem; }
+  .day-exp-item .dei-amt { font-weight: 700; font-size: 0.88rem; color: var(--accent); font-family: var(--font); white-space: nowrap; }
+
+  /* ── TRANSFER ROWS ── */
+  .settle-transfer-row {
+    display: flex; align-items: center;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    gap: 1rem; transition: background 0.15s;
+  }
+  .settle-transfer-row:last-child { border-bottom: none; }
+  .settle-transfer-row.paid-off {
+    background: rgba(62,207,142,0.05);
+    opacity: 0.7;
+  }
+  .settle-checkbox {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border2);
+    border-radius: 4px;
+    background: var(--surface2);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .settle-checkbox:checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .settle-checkbox:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    color: #0d0e11;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .settle-cb-label {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.86rem; cursor: pointer; flex: 1;
+    font-family: var(--font);
+  }
+  .settle-cb-label.crossed {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .settle-cb-amount {
+    font-family: var(--font);
+    font-weight: 700; font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .settle-cb-done-badge {
+    font-size: 0.68rem; font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 100px;
+    background: rgba(62,207,142,0.15);
+    color: var(--green);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── SETTLE ALL DAY BUTTON ── */
+  .settle-day-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 1rem;
+    border-radius: 7px;
+    font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; border: 1px solid;
+    transition: all 0.18s;
+    font-family: var(--font);
+    letter-spacing: 0.03em;
+  }
+  .settle-day-btn.btn-settle-all {
+    background: rgba(62,207,142,0.1);
+    color: var(--green);
+    border-color: rgba(62,207,142,0.35);
+  }
+  .settle-day-btn.btn-settle-all:hover {
+    background: rgba(62,207,142,0.2);
+  }
+  .settle-day-btn.btn-unsettle-all {
+    background: rgba(255,92,92,0.08);
+    color: var(--red);
+    border-color: rgba(255,92,92,0.3);
+  }
+  .settle-day-btn.btn-unsettle-all:hover { background: rgba(255,92,92,0.15); }
+
+  /* tally rows inside day block */
+  .day-tally-row {
+    display: flex; flex-wrap: wrap; gap: 0.75rem;
+    margin-top: 0.75rem; padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    align-items: center;
+  }
+  .tally-chip {
+    padding: 0.35rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.8rem; font-weight: 500;
+    border: 1px solid;
+    font-family: var(--font);
+  }
+  .tally-chip.pending {
+    background: rgba(255,92,92,0.08);
+    border-color: rgba(255,92,92,0.3);
+    color: var(--red);
+  }
+  .tally-chip.settled {
+    background: rgba(62,207,142,0.08);
+    border-color: rgba(62,207,142,0.3);
+    color: var(--green);
+  }
+  .tally-chip.total {
+    background: rgba(240,180,41,0.08);
+    border-color: rgba(240,180,41,0.3);
+    color: var(--accent);
+  }
+
+  /* Progress bar */
+  .settle-progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .settle-progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Overall summary tally */
+  .settle-summary-tally {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .net-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .ns-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font);
+    font-weight: 700; font-size: 1.05rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .ns-row {
+    display: flex; align-items: center;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    gap: 1rem;
+  }
+  .ns-row:last-child { border-bottom: none; }
+
+  .empty-state {
+    text-align: center; padding: 3rem 1rem; color: var(--muted);
+  }
+  .empty-state .e-icon { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+  .empty-state p { font-size: 0.92rem; font-style: italic; }
+
+  /* Member settled check */
+  .member-settled-check {
+    font-size: 0.75rem; font-weight: 600;
+    padding: 0.2rem 0.65rem; border-radius: 100px;
+    background: rgba(62,207,142,0.15);
+    color: var(--green);
+    border: 1px solid rgba(62,207,142,0.3);
+    margin-left: auto;
+    display: none;
+  }
+  .member-settled-check.visible { display: inline-flex; }
+
+  .settle-grid-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+
+  /* Collapsible day block */
+  .day-settle-toggle {
+    background: none; border: none; color: var(--muted);
+    font-size: 1rem; cursor: pointer; padding: 0 0.25rem;
+    line-height: 1; flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .day-settle-toggle.open { transform: rotate(90deg); }
+  .day-settle-collapse { overflow: hidden; transition: max-height 0.3s ease; }
+
+  @media (max-width: 600px) {
+    .cover-stats { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .page-wrap { padding: 1.5rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">SB ×</div>
+  <button class="nav-tab active" data-page="cover" onclick="showPage('cover')">Home</button>
+  <button class="nav-tab" data-page="input" onclick="showPage('input')">Expense Log</button>
+  <button class="nav-tab" data-page="ledger" onclick="showPage('ledger')">Member Ledger</button>
+  <button class="nav-tab" data-page="settlement" onclick="showPage('settlement')">Settlement</button>
+</nav>
+
+<!-- ══════════════════════════════════════════ COVER -->
+<div id="cover" class="page active">
+  <div class="cover-grid"></div>
+  <div class="cover-glow"></div>
+  <div class="cover-tag">Flat Sharing · Saidapet</div>
+  <h1 class="cover-title">Expense<br>Tracker<br><span>Saidapet Boys</span></h1>
+  <p class="cover-sub">Split smartly. Track everything. Settle up without the awkwardness.</p>
+  <div class="cover-members">
+    <div class="member-pill" style="border-color:rgba(91,141,238,0.4);color:var(--adhil);" onclick="showPage('ledger');setMemberTab('Adhil')">
+      <span class="dot" style="background:var(--adhil)"></span>Adhil
+    </div>
+    <div class="member-pill" style="border-color:rgba(62,207,142,0.4);color:var(--bharath);" onclick="showPage('ledger');setMemberTab('Bharath')">
+      <span class="dot" style="background:var(--bharath)"></span>Bharath
+    </div>
+    <div class="member-pill" style="border-color:rgba(155,109,255,0.4);color:var(--nithish);" onclick="showPage('ledger');setMemberTab('Nithish')">
+      <span class="dot" style="background:var(--nithish)"></span>Nithish
+    </div>
+    <div class="member-pill" style="border-color:rgba(240,180,41,0.4);color:var(--gowtham);" onclick="showPage('ledger');setMemberTab('Gowtham')">
+      <span class="dot" style="background:var(--gowtham)"></span>Gowtham
+    </div>
+  </div>
+  <div class="cover-stats" id="cover-stats"></div>
+  <button class="cta-btn" onclick="goToExpenseLog()">View Expense Log →</button>
+</div>
+
+<!-- ══════════════════════════════════════════ EXPENSE LOG -->
+<div id="input" class="page">
+  <div class="page-wrap">
+    <div class="page-header">
+      <h2>Expense Log</h2>
+      <p>Add and manage all shared expenses. Settled days are highlighted — only unsettled entries affect balances.</p>
+    </div>
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="inp-date">
+        </div>
+        <div class="form-group">
+          <label>Paid By</label>
+          <select id="inp-paidby">
+            <option value="">Select member</option>
+            <option>Adhil</option>
+            <option>Bharath</option>
+            <option>Nithish</option>
+            <option>Gowtham</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Item / Description</label>
+          <input type="text" id="inp-item" placeholder="e.g. Vegetables">
+        </div>
+        <div class="form-group">
+          <label>Amount (₹)</label>
+          <input type="number" id="inp-amount" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:1rem">
+        <label>Shared By</label>
+        <div class="checkbox-group" id="shared-checks">
+          <label class="cb-label" id="cb-Adhil"><input type="checkbox" value="Adhil" onchange="toggleCb(this)">Adhil</label>
+          <label class="cb-label" id="cb-Bharath"><input type="checkbox" value="Bharath" onchange="toggleCb(this)">Bharath</label>
+          <label class="cb-label" id="cb-Nithish"><input type="checkbox" value="Nithish" onchange="toggleCb(this)">Nithish</label>
+          <label class="cb-label" id="cb-Gowtham"><input type="checkbox" value="Gowtham" onchange="toggleCb(this)">Gowtham</label>
+          <label class="cb-label" id="cb-all" style="border-color:rgba(240,180,41,0.3);color:var(--accent)">
+            <input type="checkbox" id="cb-all-inp" onchange="toggleAll(this)">All Members
+          </label>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addExpense()">+ Add Expense</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Paid By</th>
+            <th>Item</th>
+            <th>Amount</th>
+            <th>Shared By</th>
+            <th>Per Head</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="expense-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ MEMBER LEDGER -->
+<div id="ledger" class="page">
+  <div class="page-wrap">
+    <div class="page-header">
+      <h2>Member Ledger</h2>
+      <p>Date-wise breakdown of what each member owes or receives. Settled transactions are dimmed.</p>
+    </div>
+    <div class="member-tabs" id="member-tabs"></div>
+    <div id="member-panels"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ SETTLEMENT -->
+<div id="settlement" class="page">
+  <div class="page-wrap">
+    <div class="page-header">
+      <h2>Day-wise Settlement</h2>
+      <p>Each day's expenses are settled independently. Mark each transfer paid — the expense log updates instantly.</p>
+    </div>
+    <div id="settle-content"></div>
+  </div>
+</div>
+
+<script>
+const MEMBERS  = ['Adhil','Bharath','Nithish','Gowtham'];
+const COLORS   = { Adhil:'#5b8dee', Bharath:'#3ecf8e', Nithish:'#9b6dff', Gowtham:'#f0b429' };
+const INITIALS = { Adhil:'AD', Bharath:'BH', Nithish:'NI', Gowtham:'GW' };
+
+/*
+  daySettled[date] = { "from->to": true/false, ... }
+  A day is "fully settled" if every transfer for that day is marked paid.
+  When a day is fully settled, all expense rows for that date show "Settled" in the log.
+*/
+let daySettled = {};
+
+let expenses = [
+  {id:1,  date:'2025-01-14', paidBy:'Nithish', item:'Coconut + Water Can',     amount:100, sharedBy:['Adhil','Bharath','Nithish','Gowtham']},
+  {id:2,  date:'2025-01-14', paidBy:'Nithish', item:'Milk',                    amount:23,  sharedBy:['Gowtham']},
+  {id:3,  date:'2025-01-14', paidBy:'Nithish', item:'Dosa Batter',             amount:40,  sharedBy:['Adhil','Bharath','Nithish']},
+  {id:4,  date:'2025-01-14', paidBy:'Adhil',   item:'Watermelon',              amount:80,  sharedBy:['Adhil','Bharath']},
+  {id:5,  date:'2025-01-14', paidBy:'Bharath', item:'Kolambu',                 amount:40,  sharedBy:['Adhil','Bharath']},
+  {id:6,  date:'2025-01-15', paidBy:'Nithish', item:'Milk',                    amount:23,  sharedBy:['Gowtham']},
+  {id:7,  date:'2025-01-15', paidBy:'Adhil',   item:'Vegetables',              amount:290, sharedBy:['Adhil','Bharath','Nithish','Gowtham']},
+  {id:8,  date:'2025-01-15', paidBy:'Gowtham', item:'Dosa Batter',             amount:40,  sharedBy:['Adhil','Bharath','Nithish']},
+  {id:9,  date:'2025-01-16', paidBy:'Adhil',   item:'Green Chilly + Water Can',amount:35,  sharedBy:['Adhil','Bharath','Nithish','Gowtham']},
+  {id:10, date:'2025-01-16', paidBy:'Adhil',   item:'Dosa Batter',             amount:40,  sharedBy:['Adhil','Bharath','Nithish']},
+  {id:11, date:'2025-01-16', paidBy:'Nithish', item:'Milk',                    amount:23,  sharedBy:['Gowtham']},
+  {id:12, date:'2025-01-17', paidBy:'Nithish', item:'Milk',                    amount:23,  sharedBy:['Gowtham']},
+];
+let nextId = 13;
+
+/* ── helpers ── */
+function fmt(n)    { return '₹' + Math.round(n * 100) / 100; }
+function fmtAbs(n) { return '₹' + Math.abs(Math.round(n * 100) / 100); }
+function fmtDate(d){ const p = d.split('-'); return `${p[2]}-${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]}-${p[0].slice(2)}`; }
+function perHead(e){ return e.amount / e.sharedBy.length; }
+
+/* ── is a date fully settled? ── */
+function isDayFullySettled(date) {
+  const transfers = calcDaySettlements(date);
+  if (!transfers.length) return false; // no transfers needed = not applicable (not "settled")
+  const ds = daySettled[date] || {};
+  return transfers.every(t => ds[t.from + '->' + t.to]);
+}
+
+/* ── calc settlements for a single date ── */
+function calcDaySettlements(date) {
+  const dayExps = expenses.filter(e => e.date === date);
+  const paid = {}, share = {};
+  MEMBERS.forEach(m => { paid[m] = 0; share[m] = 0; });
+  dayExps.forEach(e => {
+    paid[e.paidBy] += e.amount;
+    e.sharedBy.forEach(m => share[m] += perHead(e));
+  });
+  const net = {};
+  MEMBERS.forEach(m => net[m] = Math.round((paid[m] - share[m]) * 100) / 100);
+
+  const creditors = MEMBERS.filter(m => net[m] >  0.005).map(m => ({name:m, bal: net[m]}));
+  const debtors   = MEMBERS.filter(m => net[m] < -0.005).map(m => ({name:m, bal: -net[m]}));
+  const transfers = [];
+  const cred = creditors.map(c => ({...c}));
+  const debt = debtors.map(d => ({...d}));
+  let ci = 0, di = 0;
+  while (ci < cred.length && di < debt.length) {
+    const c = cred[ci], d = debt[di];
+    const amt = Math.min(c.bal, d.bal);
+    if (amt > 0.005) transfers.push({from: d.name, to: c.name, amount: Math.round(amt * 100) / 100});
+    c.bal -= amt; d.bal -= amt;
+    if (c.bal < 0.005) ci++;
+    if (d.bal < 0.005) di++;
+  }
+  return transfers;
+}
+
+/* ── calc overall balances (only unsettled days count toward net) ── */
+function calcMemberBalances() {
+  const paid = {}, share = {};
+  MEMBERS.forEach(m => { paid[m] = 0; share[m] = 0; });
+  expenses.forEach(e => {
+    paid[e.paidBy]  += e.amount;
+    e.sharedBy.forEach(m => share[m] += perHead(e));
+  });
+  const net = {};
+  MEMBERS.forEach(m => net[m] = Math.round((paid[m] - share[m]) * 100) / 100);
+  return { paid, share, net };
+}
+
+/* ── nav ── */
+function goToExpenseLog() { showPage('input'); window.scrollTo({top:0, behavior:'smooth'}); }
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.page === id));
+  window.scrollTo({top:0});
+  if (id === 'input')      renderTable();
+  if (id === 'ledger')     renderLedger();
+  if (id === 'settlement') renderSettlement();
+  if (id === 'cover')      renderCoverStats();
+}
+
+/* ── checkbox helpers ── */
+function toggleCb(el) {
+  const lbl = document.getElementById('cb-' + el.value);
+  lbl && lbl.classList.toggle('checked', el.checked);
+  const allChecked = MEMBERS.every(m => document.querySelector(`#cb-${m} input`).checked);
+  document.getElementById('cb-all-inp').checked = allChecked;
+  document.getElementById('cb-all').classList.toggle('checked', allChecked);
+}
+function toggleAll(el) {
+  document.getElementById('cb-all').classList.toggle('checked', el.checked);
+  MEMBERS.forEach(m => {
+    const inp = document.querySelector(`#cb-${m} input`);
+    inp.checked = el.checked;
+    document.getElementById('cb-' + m).classList.toggle('checked', el.checked);
+  });
+}
+function getShared() { return MEMBERS.filter(m => document.querySelector(`#cb-${m} input`).checked); }
+
+/* ── add/delete expense ── */
+function addExpense() {
+  const date    = document.getElementById('inp-date').value;
+  const paidBy  = document.getElementById('inp-paidby').value;
+  const item    = document.getElementById('inp-item').value.trim();
+  const amount  = parseFloat(document.getElementById('inp-amount').value);
+  const sharedBy = getShared();
+  if (!date || !paidBy || !item || isNaN(amount) || amount <= 0 || sharedBy.length === 0) {
+    alert('Please fill all fields and select at least one member for sharing.'); return;
+  }
+  expenses.push({id: nextId++, date, paidBy, item, amount, sharedBy});
+  // If adding to a settled day, un-settle it
+  if (daySettled[date]) delete daySettled[date];
+  document.getElementById('inp-date').value = '';
+  document.getElementById('inp-paidby').value = '';
+  document.getElementById('inp-item').value = '';
+  document.getElementById('inp-amount').value = '';
+  MEMBERS.forEach(m => {
+    const inp = document.querySelector(`#cb-${m} input`);
+    inp.checked = false;
+    document.getElementById('cb-' + m).classList.remove('checked');
+  });
+  document.getElementById('cb-all-inp').checked = false;
+  document.getElementById('cb-all').classList.remove('checked');
+  renderTable();
+}
+
+function deleteExpense(id) {
+  const exp = expenses.find(e => e.id === id);
+  if (exp) delete daySettled[exp.date]; // un-settle that day
+  expenses = expenses.filter(e => e.id !== id);
+  renderTable();
+}
+
+/* ── EXPENSE TABLE ── */
+function renderTable() {
+  const tbody = document.getElementById('expense-tbody');
+  if (!expenses.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted)">No expenses yet. Add one above.</td></tr>`;
+    return;
+  }
+  const sorted = [...expenses].sort((a, b) => a.date.localeCompare(b.date));
+  tbody.innerHTML = sorted.map(e => {
+    const ph = perHead(e);
+    const badges = e.sharedBy.map(m => `<span class="badge" style="background:${COLORS[m]}22;color:${COLORS[m]}">${m}</span>`).join('');
+    const pColor = COLORS[e.paidBy];
+    const settled = isDayFullySettled(e.date);
+    const statusHtml = settled
+      ? `<span class="settled-pill">✓ Settled</span>`
+      : `<span class="pending-pill">⏳ Pending</span>`;
+    return `<tr class="${settled ? 'row-settled' : ''}">
+      <td>${fmtDate(e.date)}</td>
+      <td><span class="paid-badge" style="color:${pColor};border-color:${pColor}55">${e.paidBy}</span></td>
+      <td>${e.item}</td>
+      <td style="font-family:var(--font);font-weight:700">${fmt(e.amount)}</td>
+      <td>${badges}</td>
+      <td style="color:var(--muted)">${fmt(ph)}</td>
+      <td>${statusHtml}</td>
+      <td><button class="del-btn" onclick="deleteExpense(${e.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── LEDGER ── */
+function renderLedger() {
+  const tabs = document.getElementById('member-tabs');
+  const panels = document.getElementById('member-panels');
+  tabs.innerHTML   = MEMBERS.map(m => `<button class="m-tab" id="mtab-${m}" onclick="setMemberTab('${m}')">${m}</button>`).join('');
+  panels.innerHTML = MEMBERS.map(m => `<div class="member-content" id="mpanel-${m}"></div>`).join('');
+  setMemberTab(MEMBERS[0]);
+}
+
+function setMemberTab(name) {
+  MEMBERS.forEach(m => {
+    const tab   = document.getElementById('mtab-' + m);
+    const panel = document.getElementById('mpanel-' + m);
+    if (!tab) return;
+    const active = m === name;
+    tab.classList.toggle('active', active);
+    if (active) { tab.style.background = COLORS[m]; tab.style.color = '#0d0e11'; tab.style.borderColor = COLORS[m]; }
+    else { tab.style.background = ''; tab.style.color = ''; tab.style.borderColor = ''; }
+    if (panel) panel.classList.toggle('active', active);
+  });
+  buildMemberPanel(name);
+}
+
+function buildMemberPanel(name) {
+  const panel = document.getElementById('mpanel-' + name);
+  if (!panel) return;
+  const { paid, share, net } = calcMemberBalances();
+  const color = COLORS[name];
+  const n = net[name];
+  const netLabel = n >= 0 ? 'Gets Back' : 'Owes';
+  const netColor = n >= 0 ? 'var(--green)' : 'var(--red)';
+
+  let html = `<div class="balance-card">
+    <div class="bc-item">
+      <span class="bc-val" style="color:${color}">${fmt(paid[name])}</span>
+      <span class="bc-lbl">Total Paid</span>
+    </div>
+    <div class="bc-item">
+      <span class="bc-val" style="color:var(--muted)">${fmt(share[name])}</span>
+      <span class="bc-lbl">Your Share</span>
+    </div>
+    <div class="bc-item">
+      <span class="bc-val" style="color:${netColor}">${fmtAbs(n)}</span>
+      <span class="bc-lbl">Net Balance</span>
+    </div>
+    <div class="bc-item">
+      <span class="bc-val" style="color:${netColor};font-size:1rem">${netLabel}</span>
+      <span class="bc-lbl">Status</span>
+    </div>
+  </div>`;
+
+  const byDate = {};
+  expenses.forEach(e => {
+    if (e.paidBy !== name && !e.sharedBy.includes(name)) return;
+    if (!byDate[e.date]) byDate[e.date] = [];
+    byDate[e.date].push(e);
+  });
+  const dates = Object.keys(byDate).sort();
+
+  if (!dates.length) {
+    html += `<div class="empty-state"><span class="e-icon">🌿</span><p>No transactions found for this member.</p></div>`;
+  } else {
+    html += `<div class="section-title">Date-wise Transactions</div>`;
+    dates.forEach(d => {
+      const dayDone = isDayFullySettled(d);
+      html += `<div class="day-block">
+        <div class="day-label">${fmtDate(d)} ${dayDone ? '<span style="color:var(--green);font-size:0.72rem;font-weight:700;margin-left:6px">✓ Day Settled</span>' : ''}</div>`;
+      byDate[d].forEach(e => {
+        const ph = perHead(e);
+        const settledClass = dayDone ? ' tx-settled' : '';
+        if (e.paidBy === name) {
+          const others = e.sharedBy.filter(m => m !== name);
+          const meta = others.length ? `Owed by: ${others.join(', ')} · ${fmt(ph)}/person` : 'Paid for yourself only';
+          html += `<div class="tx-row${settledClass}">
+            <div class="tx-left">
+              <span class="tx-item">${e.item}</span>
+              <span class="tx-meta">${meta}</span>
+            </div>
+            ${dayDone
+              ? `<span class="tx-type type-settled">Settled</span>`
+              : `<span class="tx-type type-recv">You Paid</span>`}
+            <span class="tx-amt" style="color:${dayDone ? 'var(--green)' : 'var(--green)'}">+${fmt(e.amount)}</span>
+          </div>`;
+        } else {
+          const pColor = COLORS[e.paidBy] || 'var(--muted)';
+          html += `<div class="tx-row${settledClass}">
+            <div class="tx-left">
+              <span class="tx-item">${e.item}</span>
+              <span class="tx-meta">Paid by <span style="color:${pColor};font-weight:500">${e.paidBy}</span> · your share</span>
+            </div>
+            ${dayDone
+              ? `<span class="tx-type type-settled">Settled</span>`
+              : `<span class="tx-type type-pay">You Owe</span>`}
+            <span class="tx-amt" style="color:${dayDone ? 'var(--muted)' : 'var(--red)'}">-${fmt(ph)}</span>
+          </div>`;
+        }
+      });
+      html += `</div>`;
+    });
+  }
+  panel.innerHTML = html;
+}
+
+/* ══════════════════════════════════════════════════════════
+   DAY-WISE SETTLEMENT
+   ══════════════════════════════════════════════════════════ */
+function toggleDayTransfer(date, key, checkbox) {
+  if (!daySettled[date]) daySettled[date] = {};
+  daySettled[date][key] = checkbox.checked;
+  refreshDayBlock(date);
+  // Refresh other views if open
+  refreshTableIfVisible();
+  refreshLedgerIfVisible();
+  renderCoverStats();
+}
+
+function settleAllDay(date) {
+  const transfers = calcDaySettlements(date);
+  if (!daySettled[date]) daySettled[date] = {};
+  transfers.forEach(t => { daySettled[date][t.from + '->' + t.to] = true; });
+  refreshDayBlock(date);
+  refreshTableIfVisible();
+  refreshLedgerIfVisible();
+  renderCoverStats();
+}
+
+function unsettleAllDay(date) {
+  daySettled[date] = {};
+  refreshDayBlock(date);
+  refreshTableIfVisible();
+  refreshLedgerIfVisible();
+  renderCoverStats();
+}
+
+function refreshTableIfVisible() {
+  if (document.getElementById('input').classList.contains('active')) renderTable();
+}
+function refreshLedgerIfVisible() {
+  if (document.getElementById('ledger').classList.contains('active')) {
+    // Find which tab is active
+    const activeTab = MEMBERS.find(m => document.getElementById('mpanel-' + m)?.classList.contains('active'));
+    if (activeTab) buildMemberPanel(activeTab);
+  }
+}
+
+function refreshDayBlock(date) {
+  // Re-render just the day block content
+  const transfers = calcDaySettlements(date);
+  const ds = daySettled[date] || {};
+  const paidCount  = transfers.filter(t => ds[t.from + '->' + t.to]).length;
+  const totalCount = transfers.length;
+  const allDone    = totalCount > 0 && paidCount === totalCount;
+  const noneDone   = paidCount === 0;
+
+  // Status badge
+  const statusEl = document.getElementById('dstatus-' + date);
+  if (statusEl) {
+    statusEl.className = 'day-settle-status ' + (allDone ? 'all-done' : noneDone ? 'pending-all' : 'partial');
+    statusEl.textContent = allDone ? '✓ All Settled' : noneDone ? 'Pending' : `${paidCount}/${totalCount} Paid`;
+  }
+
+  // Transfer rows
+  transfers.forEach(t => {
+    const key = t.from + '->' + t.to;
+    const isPaid = !!ds[key];
+    const row   = document.getElementById(`drow-${date}-${key}`);
+    const lbl   = document.getElementById(`dlbl-${date}-${key}`);
+    const badge = document.getElementById(`dbadge-${date}-${key}`);
+    const cb    = document.getElementById(`dcb-${date}-${key}`);
+    if (row)   row.classList.toggle('paid-off', isPaid);
+    if (lbl)   lbl.classList.toggle('crossed', isPaid);
+    if (badge) badge.style.display = isPaid ? 'inline' : 'none';
+    if (cb)    cb.checked = isPaid;
+  });
+
+  // Tally chips
+  const tallyEl = document.getElementById('dtally-' + date);
+  if (tallyEl) {
+    const pendingAmt = transfers.filter(t => !ds[t.from + '->' + t.to]).reduce((s, t) => s + t.amount, 0);
+    const paidAmt    = transfers.filter(t =>  ds[t.from + '->' + t.to]).reduce((s, t) => s + t.amount, 0);
+    tallyEl.innerHTML = `
+      <span class="tally-chip pending">⏳ Due: ${fmt(pendingAmt)}</span>
+      <span class="tally-chip settled">✓ Settled: ${fmt(paidAmt)}</span>
+    `;
+  }
+
+  // Day button
+  const dayBtnEl = document.getElementById('daybtn-' + date);
+  if (dayBtnEl) {
+    if (allDone) {
+      dayBtnEl.className = 'settle-day-btn btn-unsettle-all';
+      dayBtnEl.textContent = '↩ Unsettle Day';
+      dayBtnEl.setAttribute('onclick', `unsettleAllDay('${date}')`);
+    } else {
+      dayBtnEl.className = 'settle-day-btn btn-settle-all';
+      dayBtnEl.textContent = '✓ Settle Entire Day';
+      dayBtnEl.setAttribute('onclick', `settleAllDay('${date}')`);
+    }
+  }
+}
+
+/* ── Overall progress bar update ── */
+function updateOverallProgress() {
+  const allDates = [...new Set(expenses.map(e => e.date))].sort();
+  let totalT = 0, paidT = 0, pendingAmt = 0, paidAmt = 0;
+  allDates.forEach(d => {
+    const ts = calcDaySettlements(d);
+    const ds = daySettled[d] || {};
+    totalT += ts.length;
+    ts.forEach(t => {
+      const paid = !!ds[t.from + '->' + t.to];
+      if (paid) { paidT++; paidAmt += t.amount; }
+      else        pendingAmt += t.amount;
+    });
+  });
+  const fill = document.getElementById('overall-progress-fill');
+  if (fill) fill.style.width = totalT ? (paidT / totalT * 100) + '%' : '0%';
+  const tally = document.getElementById('overall-tally');
+  if (tally) {
+    tally.innerHTML = `
+      <span class="tally-chip pending">⏳ Due: ${fmt(pendingAmt)} (${totalT - paidT} transfers)</span>
+      <span class="tally-chip settled">✓ Settled: ${fmt(paidAmt)} (${paidT} transfers)</span>
+      <span class="tally-chip total">Total: ${fmt(pendingAmt + paidAmt)}</span>
+    `;
+  }
+}
+
+/* ── RENDER SETTLEMENT PAGE ── */
+function renderSettlement() {
+  const allDates = [...new Set(expenses.map(e => e.date))].sort();
+  const { net } = calcMemberBalances();
+
+  // ── Overall summary stats
+  let totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
+  let allTransfers  = allDates.flatMap(d => calcDaySettlements(d));
+  let settledDays   = allDates.filter(d => isDayFullySettled(d)).length;
+
+  let html = `<div class="balance-card" style="margin-bottom:2rem">
+    <div class="bc-item">
+      <span class="bc-val" style="color:var(--accent)">${fmt(totalExpenses)}</span>
+      <span class="bc-lbl">Total Expenses</span>
+    </div>
+    <div class="bc-item">
+      <span class="bc-val" style="color:var(--green)">${allDates.length}</span>
+      <span class="bc-lbl">Days Tracked</span>
+    </div>
+    <div class="bc-item">
+      <span class="bc-val" style="color:var(--blue)">${settledDays}</span>
+      <span class="bc-lbl">Days Settled</span>
+    </div>
+    <div class="bc-item">
+      <span class="bc-val" style="color:var(--red)">${allDates.length - settledDays}</span>
+      <span class="bc-lbl">Days Pending</span>
+    </div>
+  </div>`;
+
+  // ── Overall progress
+  html += `<div class="section-title" style="margin-bottom:1rem">Overall Settlement Progress</div>`;
+  html += `<div id="overall-tally" class="settle-summary-tally"></div>`;
+  html += `<div class="settle-progress-bar"><div class="settle-progress-fill" id="overall-progress-fill" style="width:0%"></div></div>`;
+
+  // ── Per-member net balance overview
+  html += `<div class="section-title" style="margin-bottom:1rem">Net Balance per Member</div>`;
+  html += `<div class="settle-grid-overview">`;
+  MEMBERS.forEach(m => {
+    const n = net[m];
+    const color = COLORS[m];
+    const statusClass = n >= 0 ? 'status-recv' : 'status-owes';
+    const statusLabel = n >= 0 ? (Math.abs(n) < 0.005 ? 'Settled' : 'Gets Back') : 'Owes';
+    const myTs = allTransfers.filter(t => t.from === m || t.to === m);
+    const allMyDone = myTs.length > 0 && myTs.every(t => (daySettled[expenses.find(e => calcDaySettlements(e.date).some(tx => tx.from === t.from && tx.to === t.to && tx.amount === t.amount))?.date] || {})[t.from+'->'+t.to]);
+    html += `<div class="settle-card">
+      <div class="settle-card-header">
+        <div class="member-avatar" style="background:${color}22;color:${color}">${INITIALS[m]}</div>
+        <span class="settle-name">${m}</span>
+        <span class="settle-status ${statusClass}">${statusLabel}</span>
+      </div>
+      <div class="settle-net">
+        <span class="lbl">Net Balance</span>
+        <span class="val" style="color:${n >= 0 ? 'var(--green)' : 'var(--red)'}">${n >= 0 ? '+' : ''}${fmt(n)}</span>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // ── Day-wise settlement blocks
+  html += `<div class="section-title" style="margin-bottom:1rem">Day-wise Settlement Tracker</div>`;
+
+  if (!allDates.length) {
+    html += `<div class="empty-state"><span class="e-icon">📭</span><p>No expenses logged yet.</p></div>`;
+  } else {
+    allDates.forEach(date => {
+      const transfers  = calcDaySettlements(date);
+      const ds         = daySettled[date] || {};
+      const paidCount  = transfers.filter(t => ds[t.from + '->' + t.to]).length;
+      const totalCount = transfers.length;
+      const allDone    = totalCount > 0 && paidCount === totalCount;
+      const noneDone   = paidCount === 0;
+      const dayExps    = expenses.filter(e => e.date === date);
+      const dayTotal   = dayExps.reduce((s, e) => s + e.amount, 0);
+      const pendingAmt = transfers.filter(t => !ds[t.from + '->' + t.to]).reduce((s, t) => s + t.amount, 0);
+      const paidAmt    = transfers.filter(t =>  ds[t.from + '->' + t.to]).reduce((s, t) => s + t.amount, 0);
+
+      const statusClass = allDone ? 'all-done' : noneDone ? 'pending-all' : 'partial';
+      const statusLabel = allDone ? '✓ All Settled' : noneDone ? 'Pending' : `${paidCount}/${totalCount} Paid`;
+
+      html += `<div class="day-settle-block">
+        <div class="day-settle-header">
+          <button class="day-settle-toggle open" id="dtoggle-${date}" onclick="toggleDayCollapse('${date}')">▶</button>
+          <span class="day-settle-date">${fmtDate(date)}</span>
+          <span class="day-settle-total">${dayExps.length} expense${dayExps.length > 1 ? 's' : ''} · ${fmt(dayTotal)}</span>
+          <span class="day-settle-status ${statusClass}" id="dstatus-${date}">${statusLabel}</span>
+        </div>
+
+        <div class="day-settle-collapse" id="dcollapse-${date}">
+          <div class="day-settle-body">
+
+            <!-- Expense summary for this day -->
+            <div class="day-exp-list">`;
+
+      dayExps.forEach(e => {
+        const pColor = COLORS[e.paidBy];
+        html += `<div class="day-exp-item">
+          <span class="dei-item">${e.item}</span>
+          <span class="dei-paidby">Paid by <span style="color:${pColor};font-weight:600">${e.paidBy}</span></span>
+          <span class="dei-amt">${fmt(e.amount)}</span>
+        </div>`;
+      });
+
+      html += `</div>`; // day-exp-list
+
+      if (!transfers.length) {
+        html += `<div style="color:var(--muted);font-size:0.86rem;font-style:italic;padding:0.5rem 0">✓ No transfers needed — this day balances out.</div>`;
+      } else {
+        // Transfer rows
+        html += `<div class="net-summary" style="margin-bottom:0.75rem">
+          <div class="ns-header">Who pays whom today &nbsp;<span style="font-size:0.73rem;color:var(--muted);font-weight:400;font-style:italic">— tick each transfer when done</span></div>`;
+
+        transfers.forEach(t => {
+          const key   = t.from + '->' + t.to;
+          const isPaid = !!ds[key];
+          const fc = COLORS[t.from], tc = COLORS[t.to];
+          const safeDate = date.replace(/-/g, '_');
+          html += `<div class="settle-transfer-row${isPaid ? ' paid-off' : ''}" id="drow-${date}-${key}">
+            <input type="checkbox" class="settle-checkbox" id="dcb-${date}-${key}" ${isPaid ? 'checked' : ''}
+              onchange="toggleDayTransfer('${date}','${key}',this)">
+            <label class="settle-cb-label${isPaid ? ' crossed' : ''}" id="dlbl-${date}-${key}" for="dcb-${date}-${key}">
+              <span style="color:${fc};font-weight:600">${t.from}</span>
+              <span style="color:var(--muted);font-size:0.75rem;margin:0 0.3rem">pays</span>
+              <span style="color:${tc};font-weight:600">${t.to}</span>
+            </label>
+            <span class="settle-cb-amount" style="color:${isPaid ? 'var(--green)' : 'var(--accent)'}">${fmt(t.amount)}</span>
+            <span class="settle-cb-done-badge" id="dbadge-${date}-${key}" style="display:${isPaid ? 'inline' : 'none'}">✓ Paid</span>
+          </div>`;
+        });
+
+        html += `</div>`; // net-summary
+
+        // Tally + action button
+        html += `<div class="day-tally-row">
+          <div id="dtally-${date}" style="display:flex;gap:0.75rem;flex-wrap:wrap">
+            <span class="tally-chip pending">⏳ Due: ${fmt(pendingAmt)}</span>
+            <span class="tally-chip settled">✓ Settled: ${fmt(paidAmt)}</span>
+          </div>
+          <button id="daybtn-${date}"
+            class="settle-day-btn ${allDone ? 'btn-unsettle-all' : 'btn-settle-all'}"
+            onclick="${allDone ? `unsettleAllDay('${date}')` : `settleAllDay('${date}')`}">
+            ${allDone ? '↩ Unsettle Day' : '✓ Settle Entire Day'}
+          </button>
+        </div>`;
+      }
+
+      html += `</div></div></div>`; // day-settle-body, day-settle-collapse, day-settle-block
+    });
+  }
+
+  document.getElementById('settle-content').innerHTML = html;
+  updateOverallProgress();
+}
+
+/* ── collapse toggle ── */
+function toggleDayCollapse(date) {
+  const el  = document.getElementById('dcollapse-' + date);
+  const btn = document.getElementById('dtoggle-' + date);
+  const isOpen = btn.classList.contains('open');
+  if (isOpen) {
+    el.style.maxHeight = el.scrollHeight + 'px';
+    requestAnimationFrame(() => { el.style.maxHeight = '0'; });
+    btn.classList.remove('open');
+    btn.style.transform = 'rotate(0deg)';
+  } else {
+    el.style.maxHeight = el.scrollHeight + 'px';
+    setTimeout(() => { el.style.maxHeight = 'none'; }, 320);
+    btn.classList.add('open');
+    btn.style.transform = 'rotate(90deg)';
+  }
+}
+
+/* ── COVER STATS ── */
+function renderCoverStats() {
+  const total     = expenses.reduce((s, e) => s + e.amount, 0);
+  const allDates  = [...new Set(expenses.map(e => e.date))];
+  const settledD  = allDates.filter(d => isDayFullySettled(d)).length;
+  document.getElementById('cover-stats').innerHTML = `
+    <div class="cover-stat"><span class="val">₹${Math.round(total)}</span><span class="lbl">Total Spent</span></div>
+    <div class="cover-stat"><span class="val">${expenses.length}</span><span class="lbl">Entries</span></div>
+    <div class="cover-stat"><span class="val">${settledD}/${allDates.length}</span><span class="lbl">Days Settled</span></div>
+    <div class="cover-stat"><span class="val">4</span><span class="lbl">Members</span></div>
+  `;
+}
+
+// init
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('inp-date').value = today;
+renderTable();
+renderCoverStats();
+
+/* ── SERVICE WORKER REGISTRATION ── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('[SW] Registered:', reg.scope))
+      .catch(err => console.warn('[SW] Registration failed:', err));
+  });
+}
+
+/* ── PWA INSTALL BANNER ── */
+(function() {
+  let deferredPrompt = null;
+
+  const banner = document.createElement('div');
+  banner.id = 'pwa-install-banner';
+  banner.innerHTML = `
+    <span style="flex:1">📲 Add <strong>SB Expenses</strong> to your home screen for offline access</span>
+    <button id="pwa-install-btn">Install</button>
+    <button id="pwa-dismiss-btn" aria-label="Dismiss">&#x2715;</button>
+  `;
+  banner.style.cssText = `
+    display:none; position:fixed; bottom:0; left:0; right:0; z-index:9999;
+    background:#1e2028; border-top:1px solid rgba(240,180,41,0.3);
+    padding:0.85rem 1.25rem; gap:0.75rem;
+    align-items:center; font-family:'Palatino Linotype',serif;
+    font-size:0.88rem; color:#f0f0f0;
+    box-shadow:0 -4px 24px rgba(0,0,0,0.4);
+  `;
+  document.body.appendChild(banner);
+
+  const installBtn = document.getElementById('pwa-install-btn');
+  const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+  installBtn.style.cssText = `
+    padding:0.45rem 1.1rem; background:#f0b429; color:#0d0e11;
+    border:none; border-radius:7px; font-weight:700;
+    font-family:'Palatino Linotype',serif; font-size:0.85rem;
+    cursor:pointer; white-space:nowrap; flex-shrink:0;
+  `;
+  dismissBtn.style.cssText = `
+    background:none; border:none; color:#7a7d8a;
+    font-size:1rem; cursor:pointer; padding:0.2rem 0.4rem; flex-shrink:0;
+  `;
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!sessionStorage.getItem('pwa-dismissed')) {
+      banner.style.display = 'flex';
+    }
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') banner.style.display = 'none';
+    deferredPrompt = null;
+  });
+
+  dismissBtn.addEventListener('click', () => {
+    banner.style.display = 'none';
+    sessionStorage.setItem('pwa-dismissed', '1');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    banner.style.display = 'none';
+    deferredPrompt = null;
+  });
+})();
+</script>
+</body>
+</html>
